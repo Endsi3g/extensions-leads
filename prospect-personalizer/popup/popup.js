@@ -121,9 +121,38 @@ chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type === 'PROGRESS_UPDATE') {
         updateProgress(msg.percent, msg.current, msg.total);
         statusText.innerText = msg.status;
+        refreshLeads(); // On rafraîchit la liste pendant la progression
     }
     if (msg.type === 'PROCESS_COMPLETE') {
         showSection('action');
         btnDownload.disabled = false;
+        refreshLeads();
     }
 });
+
+async function refreshLeads() {
+    const { leads: updatedLeads } = await chrome.storage.local.get('leads');
+    if (updatedLeads) {
+        leads = updatedLeads;
+        renderLeadsList();
+    }
+}
+
+function renderLeadsList() {
+    const container = document.getElementById('leads-list');
+    if (!container) return;
+
+    container.innerHTML = leads.map(lead => `
+        <div class="lead-item">
+            <div class="lead-info">
+                <p class="lead-name">${lead.name || lead['Nom de leurs compagnies'] || 'Inconnu'}</p>
+                <span class="lead-meta mono">${lead.website || lead['Site Web '] || 'Pas de site'}</span>
+            </div>
+            <div class="lead-badges">
+                ${lead.services ? '<span class="badge badge-scrape">Scrapé</span>' : ''}
+                ${lead.screenshotMaps ? '<span class="badge badge-proof">Preuve</span>' : ''}
+                ${lead.personalizedMessage ? '<span class="badge badge-ai">IA</span>' : ''}
+            </div>
+        </div>
+    `).join('');
+}

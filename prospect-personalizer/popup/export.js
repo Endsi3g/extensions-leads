@@ -7,27 +7,43 @@ document.getElementById('btn-download').addEventListener('click', async () => {
         return;
     }
 
-    const zip = new JSZip();
-    
-    // 1. Create CSV
-    const csvContent = convertToCSV(leads);
-    zip.file("leads_enrichis.csv", csvContent);
+    try {
+        statusText.innerText = 'Préparation du pack ZIP...';
+        const zip = new JSZip();
+        
+        // 1. Create CSV
+        const csvContent = convertToCSV(leads);
+        zip.file("leads_enrichis.csv", csvContent);
 
-    // 2. Add screenshots
-    const imgFolder = zip.folder("screenshots");
-    leads.forEach((lead, index) => {
-        if (lead.screenshotMaps) {
-            const base64Data = lead.screenshotMaps.split(',')[1];
-            imgFolder.file(`${lead.name || index}_maps.png`, base64Data, {base64: true});
+        // 2. Add screenshots
+        const imgFolder = zip.folder("screenshots");
+        let hasImages = false;
+        leads.forEach((lead, index) => {
+            if (lead.screenshotMaps && lead.screenshotMaps.includes('base64,')) {
+                const base64Data = lead.screenshotMaps.split('base64,')[1];
+                imgFolder.file(`${lead.name || index}_maps.png`, base64Data, {base64: true});
+                hasImages = true;
+            }
+        });
+
+        if (!hasImages) {
+            console.warn("Aucune capture d'écran trouvée pour l'export.");
         }
-    });
 
-    // 3. Generate ZIP and download
-    const content = await zip.generateAsync({type: "blob"});
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(content);
-    link.download = `prospects_export_${new Date().getTime()}.zip`;
-    link.click();
+        // 3. Generate ZIP and download
+        const content = await zip.generateAsync({type: "blob"});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(content);
+        link.download = `prospects_export_${new Date().getTime()}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        statusText.innerText = 'Export terminé !';
+    } catch (error) {
+        console.error('Export Error:', error);
+        alert("Erreur lors de la création du ZIP : " + error.message);
+    }
 });
 
 function convertToCSV(data) {

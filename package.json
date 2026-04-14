@@ -1,0 +1,22 @@
+{
+  "name": "extensions-leads",
+  "version": "1.0.0",
+  "description": "[![Powered by Uprising Studio](https://img.shields.io/badge/Powered_by-Uprising_Studio-2563eb?style=for-the-badge)](https://uprisingstudio.dev)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["prospecting", "automation", "chrome-extension", "ai", "ollama"],
+  "author": "Uprising Studio",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "vite": "^8.0.8"
+  }
+}

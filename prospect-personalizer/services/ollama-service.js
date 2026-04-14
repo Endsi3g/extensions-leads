@@ -5,10 +5,10 @@ const DEFAULT_MODEL = 'llama3';
 
 export async function generateMessage(lead) {
     const prompt = `Génère un email de prospection ultra-personnalisé pour Uprising Studio.
-Lead: ${lead.name}
-Site: ${lead.title}
-Services détectés: ${lead.services?.join(', ') || 'Non spécifié'}
-Description: ${lead.metaDescription}
+Lead: ${lead.name || lead['Nom de leurs compagnies']}
+Site: ${lead.website || lead['Site Web ']}
+Services détectés: ${lead.services?.join(', ') || 'Paysagisme et entretien'}
+Description: ${lead.metaDescription || 'Entreprise locale de confiance'}
 
 Ton: Professionnel, focus ROI, local Québecois.
 Proposition de valeur: Trifecta (site Framer, contenu auto, cold calls).
@@ -17,17 +17,21 @@ Référence visuelle: Mentionne que nous avons vu leurs reviews sur Maps.
 Message:`;
 
     try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
+
         const response = await fetch(OLLAMA_URL, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 model: DEFAULT_MODEL,
                 prompt: prompt,
                 stream: false
-            })
+            }),
+            signal: controller.signal
         });
+
+        clearTimeout(timeoutId);
 
         if (!response.ok) throw new Error(`Ollama error: ${response.statusText}`);
 
@@ -35,7 +39,8 @@ Message:`;
         return data.response;
     } catch (error) {
         console.error('Ollama Generation Error:', error);
-        return `Désolé, impossible de générer le message pour le moment (Assurez-vous qu'Ollama est lancé sur le port 11434).`;
+        if (error.name === 'AbortError') return "L'IA a mis trop de temps à répondre (Time-out).";
+        return `Erreur IA : Assurez-vous qu'Ollama est lancé et que le modèle 'llama3' est installé.`;
     }
 }
 

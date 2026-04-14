@@ -64,11 +64,19 @@ async function handleScreenshots() {
 
         try {
             const tab = await chrome.tabs.create({ url: mapUrl, active: true });
-            await new Promise(r => setTimeout(r, 5000));
-            const screenshot = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
+            
+            // On s'assure que la fenêtre est au premier plan
+            await chrome.windows.update(tab.windowId, { focused: true });
+            
+            await new Promise(r => setTimeout(r, 6000)); // Un peu plus de temps pour Maps
+            
+            const screenshot = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
             leads[i].screenshotMaps = screenshot;
             await chrome.tabs.remove(tab.id);
-        } catch (e) { console.error(e); }
+        } catch (e) { 
+            console.error('Screenshot error:', e); 
+            // On continue malgré l'erreur pour ne pas bloquer le reste
+        }
         await chrome.storage.local.set({ leads });
     }
     chrome.runtime.sendMessage({ type: 'PROCESS_COMPLETE' });

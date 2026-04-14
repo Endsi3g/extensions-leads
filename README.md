@@ -31,6 +31,16 @@ Le design suit les principes du "Taste-Skill" pour offrir une expérience premiu
 - Interface "Soft UI" avec effets "Liquid Glass".
 - Interactions basées sur la physique.
 
+## 🛠️ Dépannage (Outil CLI Claude Code)
+
+Si vous rencontrez l'erreur "claude : Le terme 'claude' n'est pas reconnu", cela signifie que le dossier des binaires locaux n'est pas dans votre PATH.
+
+**Solution (Windows) :**
+1. Ouvrez les **Propriétés Système** → **Variables d'environnement**.
+2. Dans **Variables utilisateur**, sélectionnez **Path** et cliquez sur **Modifier**.
+3. Cliquez sur **Nouveau** et ajoutez : `C:\Users\Kael\.local\bin`.
+4. Redémarrez votre terminal.
+
 ## 📄 Licence
 Propriété de **Uprising Studio**.
 
