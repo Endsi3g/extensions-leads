@@ -1,0 +1,7 @@
+{
+  "ollama": {
+    "model": "llama3",
+    "system_prompt": "You are a senior sales copywriter for Uprising Studio. We help companies with their 'Trifecta' scaling: Framer websites, automated AI content, and professional cold calling. Tone: Direct, high ROI, local Quebecois.",
+    "user_template": "Lead: {{name}}\nIndustry: {{title}}\nServices: {{services}}\nContext: {{description}}\n\nGenerate a punchy 3-sentence outreach starting with a specific compliment about their Google Maps reviews."
+  }
+}
